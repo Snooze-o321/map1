@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>楠梓區地圖範例 - 國土測繪中心 WMS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.9.0/css/ol.css" type="text/css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "微軟正黑體", Arial, sans-serif;
+    }
+    .container {
+      display: flex;
+      flex-direction: row; /* 左文字、右地圖 */
+      height: 100vh;
+    }
+    .sidebar {
+      width: 45%;
+      background: #fafafa;
+      border-right: 1px solid #ccc;
+      padding: 40px;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+    #map {
+      flex: 1;
+      height: 100%;
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+    }
+    .source {
+      font-size: 13px;
+      margin-top: 20px;
+      color: #333;
+    }
+    a {
+      color: #0a66c2;
+      text-decoration: none;
+    }
+    .layer-switch {
+      margin-top: 25px;
+    }
+    button {
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 8px 14px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #1565c0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 左側介紹欄 -->
+    <div class="sidebar">
+      <h2>高雄市楠梓區 </h2>
+      <p>楠梓區位於高雄市北部，為重要的工業與住宅區，交通便利並鄰近高雄科技產業園區。區內有楠梓加工出口區、楠梓火車站及捷運站等交通樞紐。</p>
+      <p>近年來隨著園區開發與公共建設，楠梓區已逐漸轉型為科技與生活並重的現代化地區。</p>
+
+      <div class="layer-switch">
+        <strong>切換地圖圖層：</strong><br><br>
+        <button onclick="showEMap()">臺灣通用電子地圖</button>
+        <button onclick="showPhoto()">正射影像圖</button>
+      </div>
+
+   
+    </div>
+
+    <!-- 右側地圖 -->
+    <div id="map"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.9.0/build/ol.js"></script>
+  <script>
+    // === 地圖中心（楠梓區） ===
+    const centerLonLat = [120.3085, 22.7680];
+    const center = ol.proj.fromLonLat(centerLonLat);
+
+    // === WMS 圖層 ===
+    const emapLayer = new ol.layer.Tile({
+      title: '電子地圖',
+      source: new ol.source.TileWMS({
+        url: 'https://wms.nlsc.gov.tw/wms',
+        params: {
+          'SERVICE': 'WMS',
+          'VERSION': '1.1.1',
+          'REQUEST': 'GetMap',
+          'LAYERS': 'EMAP',
+          'STYLES': '',
+          'SRS': 'EPSG:3857',
+          'FORMAT': 'image/png'
+        },
+        crossOrigin: 'anonymous'
+      })
+    });
+
+    const photoLayer = new ol.layer.Tile({
+      title: '正射影像圖',
+      source: new ol.source.TileWMS({
+        url: 'https://wms.nlsc.gov.tw/wms',
+        params: {
+          'SERVICE': 'WMS',
+          'VERSION': '1.1.1',
+          'REQUEST': 'GetMap',
+          'LAYERS': 'PHOTO',
+          'STYLES': '',
+          'SRS': 'EPSG:3857',
+          'FORMAT': 'image/jpeg'
+        },
+        crossOrigin: 'anonymous'
+      })
+    });
+
+    // === 建立地圖（關閉縮放與拖曳） ===
+    const map = new ol.Map({
+      target: 'map',
+      layers: [emapLayer],
+      view: new ol.View({
+        center: center,
+        zoom: 14
+      }),
+      interactions: ol.interaction.defaults({
+        dragPan: false,
+        mouseWheelZoom: false,
+        doubleClickZoom: false,
+        pinchZoom: false,
+        keyboardZoom: false
+      }),
+      controls: []
+    });
+
+    // === 切換圖層功能 ===
+    function showEMap() {
+      map.getLayers().setAt(0, emapLayer);
+    }
+    function showPhoto() {
+      map.getLayers().setAt(0, photoLayer);
+    }
+  </script>
+</body>
+</html>
